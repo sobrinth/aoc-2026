@@ -12,8 +12,16 @@ pub fn part_1(input: &str) -> i32 {
         .product()
 }
 
-pub fn part_2(_input: &str) -> i32 {
-    0
+pub fn part_2(input: &str) -> i32 {
+    input
+        .lines()
+        .map(|line| line.parse::<i32>().unwrap())
+        .counts()
+        .iter()
+        .sorted_by(|a, b| b.1.cmp(&a.1))
+        .map(|x| x.0)
+        .tail(3)
+        .product()
 }
 
 #[cfg(test)]
