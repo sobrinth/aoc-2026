@@ -1,27 +1,32 @@
 use itertools::Itertools;
 
+fn min_instructions(code: &[u8]) -> i32 {
+    (1..=code.len())
+        .find(|&len| {
+            code.iter()
+                .enumerate()
+                .filter(|&(_, &colour)| colour != b'?')
+                .map(|(i, &colour)| (i % len, colour))
+                .unique()
+                .map(|(slot, _)| slot)
+                .all_unique()
+        })
+        .unwrap_or(0) as i32
+}
+
 pub fn part_1(input: &str) -> i32 {
     input
         .lines()
-        .map(|line| {
-            let code = line.trim().as_bytes();
-            (1..=code.len())
-                .find(|&len| {
-                    code.iter()
-                        .enumerate()
-                        .filter(|&(_, &colour)| colour != b'?')
-                        .map(|(i, &colour)| (i % len, colour))
-                        .unique()
-                        .map(|(slot, _)| slot)
-                        .all_unique()
-                })
-                .unwrap_or(0) as i32
-        })
+        .map(|line| min_instructions(line.trim().as_bytes()))
         .sum()
 }
 
-pub fn part_2(_input: &str) -> i32 {
-    0
+pub fn part_2(input: &str) -> i32 {
+    let code = input
+        .bytes()
+        .filter(|c| !c.is_ascii_whitespace())
+        .collect_vec();
+    min_instructions(&code)
 }
 
 #[cfg(test)]
@@ -77,8 +82,21 @@ o??v???y
     }
     #[test]
     fn test_part_2() {
-        let s = r"input";
+        let s = r"rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r";
 
-        assert_eq!(part_2(s), 0);
+        assert_eq!(part_2(s), 16);
     }
 }
